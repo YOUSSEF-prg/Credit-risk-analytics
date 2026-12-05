@@ -1,26 +1,33 @@
 # Credit Risk Analytics Platform
 
-End-to-end credit-risk modelling on the UCI *Default of Credit Card Clients* dataset. It covers calibrated probability-of-default models, explainability, a Streamlit dashboard, and a local RAG assistant (Ollama + ChromaDB) that cites its sources.
+End-to-end credit-risk modelling on the UCI *Default of Credit Card Clients* dataset (30,000 clients): calibrated probability-of-default (PD) models, a model-selection rule declared in advance, a test set used only once, SHAP explainability, and a Streamlit dashboard.
 
-> **Status:** Done: data audit, modelling (34 variants incl. class-imbalance strategies and calibration), one-time test evaluation, SHAP explainability and the Streamlit dashboard. **In progress:** RAG assistant.
+**Highlights**
+- 34 model variants compared, including class-imbalance strategies and probability calibration.
+- Frozen XGBoost on the held-out test set: ROC-AUC **0.783 [0.770, 0.798]**, PR-AUC 0.564, ECE 0.007.
+- Shows that rebalancing does not improve discrimination here and distorts PDs through class-prior shift, and that an analytic prior correction explains the distortion almost exactly (ECE 0.20 → 0.02).
+- 68 tests (pytest). The results were reproduced on two machines.
+
 > All results are experimental outputs on a historical dataset. They are not credit decisions.
 
-## Quick start (Windows 11, Anaconda Prompt)
+## Quick start
 
-```bat
-cd %USERPROFILE%\Desktop\credit-risk-analytics
+```bash
+git clone https://github.com/YOUSSEF-prg/Credit-risk-analytics.git
+cd Credit-risk-analytics
 conda env create -f environment.yml
 conda activate credit-risk
-python scripts\check_environment.py
-python scripts\audit_data.py
-python scripts\run_experiments.py      # ~40 min on 20 threads; writes artifacts/
-python scripts\evaluate_test.py         # one-time frozen test evaluation
-python scripts\compute_shap.py          # SHAP explanations of the frozen model
+python scripts/check_environment.py
+python scripts/audit_data.py
+python scripts/run_experiments.py      # ~40 min on 20 threads; writes artifacts/
+python scripts/evaluate_test.py         # one-time frozen test evaluation
+python scripts/compute_shap.py          # SHAP explanations of the frozen model
 pytest
 streamlit run app.py                    # dashboard at http://localhost:8501
 ```
 
-Windows shortcuts in `scripts/` (double-click, output in `logs/`): `run_experiments.bat` (add `--resume` to continue an interrupted run), `run_dashboard.bat`, `verify_on_pc.bat` (tests and artifact checks).
+On Windows (Anaconda Prompt), use the same commands with `\` in paths.
+Windows shortcuts are also in `scripts/` (double-click, output in `logs/`): `run_experiments.bat` (add `--resume` to continue an interrupted run), `run_dashboard.bat`, `verify_on_pc.bat` (tests and artifact checks).
 
 The raw dataset is not stored in Git. Download it from
 [UCI dataset 350](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients)
@@ -48,7 +55,7 @@ scripts/*.bat                  Windows launchers: run_experiments (--resume), ru
 notebooks/01-06_*.ipynb        audit, exploration, baselines, comparison, calibration & decisions, final test
 scripts/evaluate_test.py       one-time frozen test evaluation (refuses to re-run without --force)
 src/credit_risk/explainability.py  TreeSHAP, additivity check, global / grouped / local explanations
-src/credit_risk/results.py     read-only interface to stored results (dashboard and RAG)
+src/credit_risk/results.py     read-only interface to stored results (dashboard)
 scripts/compute_shap.py        SHAP of the frozen model -> artifacts/explainability/
 scripts/verify_artifacts.py    checksums, model hashes, reproduced predictions, SHAP additivity
 app.py, pages/, src/dashboard/ Streamlit + Plotly dashboard
@@ -101,9 +108,9 @@ Screenshots are in `reports/screenshots/`.
 
 | Step | Machine |
 |---|---|
-| Data audit, 47 tests, all 34 model fits and validation results (`run_experiments.py`) | Owner's Windows PC (20 threads), 2026-10-29 |
+| Data audit, 47 tests, all 34 model fits and validation results (`run_experiments.py`) | Author's Windows PC (20 threads), 2026-10-29 |
 | Paired comparisons, selection, frozen test evaluation, SHAP, notebooks, dashboard tests | Development container (Linux), using the model files trained on the PC. Reloaded models reproduce the PC's validation predictions to within 3e-8. |
-| Full test suite (68 tests), artifact checks and SHAP recomputation | Owner's PC, 2026-10-29 23:34 (`scripts\verify_on_pc.bat`): all passed. The PC reproduces the stored validation predictions (max diff 3e-8) and the SHAP values. |
+| Full test suite (68 tests), artifact checks and SHAP recomputation | Author's PC, 2026-10-29 23:34 (`scripts\verify_on_pc.bat`): all passed. The PC reproduces the stored validation predictions (max diff 3e-8) and the SHAP values. |
 
 ## Reproducibility
 
@@ -114,3 +121,11 @@ Screenshots are in `reports/screenshots/`.
 ## Data source and licence
 
 Yeh, I.-C. (2016). *Default of Credit Card Clients* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C55S3H, CC BY 4.0.
+
+## Next steps
+
+- A local RAG assistant (Ollama + ChromaDB) that answers questions about the methodology and results and cites its sources.
+
+## Author
+
+**Youssef Kourai**, engineering student at École Centrale de Lyon. [GitHub](https://github.com/YOUSSEF-prg) · [LinkedIn](https://www.linkedin.com/in/youssef-kourai-780814332)
